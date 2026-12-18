@@ -12,14 +12,17 @@ window.SITE_CONTENT = {
   fields: [
     // Homepage: top of the page
     { key: "announce_text", group: "home_top", label: "Announcement bar (top of homepage)", type: "text",
-      def: "Websites for local businesses from $5/month · Nothing due until it’s done" },
+      def: "Websites for every kind of business from $5/month · Nothing due until it’s done" },
     { key: "announce_link", group: "home_top", label: "Announcement bar link text", type: "text", def: "See plans" },
     { key: "hero_photo", group: "home_top", label: "Background photo (top of homepage)", type: "image", def: "images/hero.jpg" },
-    { key: "hero_kicker", group: "home_top", label: "Small line above the heading", type: "text", def: "Websites for local businesses · From $5 a month" },
+    { key: "hero_kicker", group: "home_top", label: "Small line above the heading", type: "text", def: "Websites for every kind of business · From $5 a month" },
     { key: "hero_title", group: "home_top", label: "Heading", type: "text", def: "A website that books customers for you." },
     { key: "hero_sub", group: "home_top", label: "Subheading (what we do)", type: "textarea",
       def: "You’re busy running your business. We design a website that takes bookings around the clock and helps new customers find you on Google, so you spend less time answering calls and more time doing the work. No ridiculous prices: plans start at $5 a month, and nothing is due until your site is done." },
     { key: "hero_cta", group: "home_top", label: "Button text", type: "text", def: "See plans from $5/mo" },
+    { key: "owner_title", group: "home_top", label: "Owner card heading (right side of the photo)", type: "text", def: "Hi, I’m Anya." },
+    { key: "owner_text", group: "home_top", label: "Owner card text", type: "textarea",
+      def: "I build every Project Sarae site myself, for businesses of every kind." },
 
     // Homepage: live demo
     { key: "demo_eyebrow", group: "home_demo", label: "Small line above the demo heading", type: "text", def: "Live demo" },
@@ -32,9 +35,13 @@ window.SITE_CONTENT = {
     { key: "reviews_title", group: "home_end", label: "Reviews heading", type: "text", def: "What clients say." },
     { key: "reviews_sub", group: "home_end", label: "Reviews description", type: "text",
       def: "Honest feedback from the businesses we’ve worked with." },
+    { key: "about_photo", group: "home_end", label: "About me photo", type: "image", def: "images/anya-photo.jpg" },
+    { key: "about_title", group: "home_end", label: "About me heading", type: "text", def: "Hi, I’m Anya." },
+    { key: "about_text", group: "home_end", label: "About me text", type: "textarea",
+      def: "I’m the owner of Project Sarae, based in Huntsville, Alabama. I started it to help businesses of every kind save time and make more money with a website that works for them, without charging a ridiculous amount." },
     { key: "closer_title", group: "home_end", label: "Closing heading", type: "text", def: "Fair prices. Real help." },
     { key: "closer_text", group: "home_end", label: "Closing text", type: "textarea",
-      def: "Our goal is simple: help local businesses save time and make more money, without charging a ridiculous amount. Pick a plan, answer a few quick questions, and nothing is due until your site is done." },
+      def: "Our goal is simple: help businesses of every kind save time and make more money, without charging a ridiculous amount. Pick a plan, answer a few quick questions, and nothing is due until your site is done." },
 
     // Pricing page
     { key: "pricing_eyebrow", group: "pricing", label: "Small line above the heading", type: "text", def: "Simple, honest pricing" },
@@ -104,3 +111,4 @@ window.SITE_CONTENT = {
     { key: "addon_winback", name: "Win back past clients", text: "“We miss you” emails with your offer, sent to clients who haven’t been back in a while.", price: 14, unit: "month" }
   ]
 };
+

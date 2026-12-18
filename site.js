@@ -101,6 +101,14 @@
 
   /* ---------- Header & footer (same on every page) ---------- */
   var links = [["index.html", "Home", "home"], ["demo.html", "Demos", "demo"], ["pricing.html", "Pricing", "pricing"], ["contact.html", "Contact", "contact"]];
+  /* New PS logo in the browser tab on every page */
+  (function () {
+    $$('link[rel="icon"]').forEach(function (l) { if (!/favicon\.svg/.test(l.getAttribute("href") || "")) l.remove(); });
+    if (!$('link[rel="icon"][href*="favicon.svg"]')) {
+      var fi = document.createElement("link"); fi.rel = "icon"; fi.type = "image/svg+xml"; fi.href = "images/favicon.svg?v=2";
+      document.head.appendChild(fi);
+    }
+  })();
   var head = $("#site-header");
   if (head) {
     head.outerHTML =
@@ -121,8 +129,8 @@
     foot.outerHTML =
       '<footer><div class="wrap footer-grid">' +
       '<div><a class="brand" href="index.html"><img src="images/logo-dark.png" alt="" class="brand-logo"><span>PROJECT SARAE</span></a>' +
-      '<p class="foot-tag">Websites for local businesses, built for you and kept up for you.</p></div>' +
-      '<div><h4>Explore</h4>' + links.map(function (l) { return '<a href="' + l[0] + '">' + l[1] + "</a>"; }).join("") + '<a href="index.html#reviews">Reviews</a></div>' +
+      '<p class="foot-tag">Websites for every kind of business, built for you and kept up for you.</p></div>' +
+      '<div><h4>Explore</h4>' + links.map(function (l) { return '<a href="' + l[0] + '">' + l[1] + "</a>"; }).join("") + '<a href="index.html#reviews">Reviews</a><a href="index.html#about">About me</a></div>' +
       '<div><h4>Policies</h4><a href="contract.html">Service Agreement</a><a href="terms.html">Terms &amp; Refunds</a><a href="privacy.html">Privacy Policy</a></div>' +
       '<div><h4>Contact</h4>' +
       (C.email ? '<a href="mailto:' + C.email + '" data-track="email">' + C.email + "</a>" : "") +
@@ -812,3 +820,4 @@
     else window.addEventListener("resize", function () { lives.forEach(fit); });
   }
 })();
+
