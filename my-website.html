@@ -61,7 +61,7 @@ function loginView(msg="") {
     <form id="login"><label>Email</label><input id="em" type="email" required>
     <label>Password</label><input id="pw" type="password" required>
     <p class="err" id="err">${esc(msg)}</p><button class="btn">Sign in</button></form>
-    <p class="sub" style="margin-top:16px">New here? <a href="pricing.html">Pick a plan</a> · <button class="link" id="forgot">Forgot password?</button></p>`;
+    <p class="sub" style="margin-top:16px">New here? <a href="pricing">Pick a plan</a> · <button class="link" id="forgot">Forgot password?</button></p>`;
   document.getElementById("login").onsubmit = async e => {
     e.preventDefault();
     const { error } = await sb.auth.signInWithPassword({ email: em.value.trim(), password: pw.value });
@@ -83,7 +83,7 @@ async function load() {
   app.innerHTML = `<div class="top">${brand}<button class="link" id="out">Sign out</button></div>
     ${params.get("paid") ? `<div class="banner">Payment received — thank you! It was a pleasure building your site.</div>` : ""}
     <h1>Hey ${esc(name)} 👋</h1><p class="sub">Here's where your website is at.</p>
-    ${orders.length ? orders.map(card).join("") : `<p>No website orders yet. <a href="pricing.html">Pick a plan</a> to get started.</p>`}`;
+    ${orders.length ? orders.map(card).join("") : `<p>No website orders yet. <a href="pricing">Pick a plan</a> to get started.</p>`}`;
   document.getElementById("out").onclick = async () => { await sb.auth.signOut(); loginView(); };
   app.querySelectorAll("[data-pay]").forEach(b => b.onclick = async () => {
     const o = orders.find(x => x.id === b.dataset.pay);

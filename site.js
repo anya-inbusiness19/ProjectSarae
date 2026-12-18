@@ -100,7 +100,7 @@
   document.body.insertAdjacentHTML("afterbegin", sprite + "</svg>");
 
   /* ---------- Header & footer (same on every page) ---------- */
-  var links = [["index.html", "Home", "home"], ["demo.html", "Demos", "demo"], ["pricing.html", "Pricing", "pricing"], ["contact.html", "Contact", "contact"]];
+  var links = [["/", "Home", "home"], ["about", "About", "about"], ["demo", "Demos", "demo"], ["pricing", "Pricing", "pricing"], ["contact", "Contact", "contact"]];
   /* New PS logo in the browser tab on every page */
   (function () {
     $$('link[rel="icon"]').forEach(function (l) { if (!/favicon\.svg/.test(l.getAttribute("href") || "")) l.remove(); });
@@ -113,11 +113,11 @@
   if (head) {
     head.outerHTML =
       '<header class="nav"><div class="wrap">' +
-      '<a class="brand" href="index.html" aria-label="Project Sarae home"><img src="images/logo-dark.png" alt="" class="brand-logo"><span>PROJECT SARAE</span></a>' +
+      '<a class="brand" href="/" aria-label="Project Sarae home"><img src="images/logo-dark.png" alt="" class="brand-logo"><span>PROJECT SARAE</span></a>' +
       '<button class="menu-btn" aria-label="Open menu" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>' +
       '<nav class="nav-links" aria-label="Main">' +
       links.map(function (l) { return '<a href="' + l[0] + '"' + (page === l[2] ? ' aria-current="page"' : "") + ">" + l[1] + "</a>"; }).join("") +
-      '<a class="btn btn-primary" href="pricing.html" data-track="nav_start">Get started</a></nav></div></header>';
+      '<a class="btn btn-primary" href="pricing" data-track="nav_start">Get started</a></nav></div></header>';
     var mb = $(".menu-btn");
     mb.addEventListener("click", function () {
       var open = $(".nav-links").classList.toggle("open");
@@ -128,14 +128,14 @@
   if (foot) {
     foot.outerHTML =
       '<footer><div class="wrap footer-grid">' +
-      '<div><a class="brand" href="index.html"><img src="images/logo-dark.png" alt="" class="brand-logo"><span>PROJECT SARAE</span></a>' +
+      '<div><a class="brand" href="/"><img src="images/logo-dark.png" alt="" class="brand-logo"><span>PROJECT SARAE</span></a>' +
       '<p class="foot-tag">Websites for every kind of business, built for you and kept up for you.</p></div>' +
-      '<div><h4>Explore</h4>' + links.map(function (l) { return '<a href="' + l[0] + '">' + l[1] + "</a>"; }).join("") + '<a href="index.html#reviews">Reviews</a><a href="index.html#about">About me</a></div>' +
-      '<div><h4>Policies</h4><a href="contract.html">Service Agreement</a><a href="terms.html">Terms &amp; Refunds</a><a href="privacy.html">Privacy Policy</a></div>' +
+      '<div><h4>Explore</h4>' + links.map(function (l) { return '<a href="' + l[0] + '">' + l[1] + "</a>"; }).join("") + '<a href="/#reviews">Reviews</a></div>' +
+      '<div><h4>Policies</h4><a href="contract">Service Agreement</a><a href="terms">Terms &amp; Refunds</a><a href="privacy">Privacy Policy</a></div>' +
       '<div><h4>Contact</h4>' +
       (C.email ? '<a href="mailto:' + C.email + '" data-track="email">' + C.email + "</a>" : "") +
       (C.instagram ? '<a href="https://instagram.com/' + C.instagram + '" target="_blank" rel="noopener" data-track="instagram">@' + C.instagram + "</a>" : "") +
-      '<a href="contact.html">Contact us</a><a href="pricing.html">Get started</a></div>' +
+      '<a href="contact">Contact us</a><a href="pricing">Get started</a></div>' +
       '</div><div class="wrap foot-bottom"><span>© ' + new Date().getFullYear() + ' Project Sarae. All rights reserved.</span>' +
       '<span>This site counts visits anonymously. <a href="admin.html" rel="nofollow">Admin</a></span></div></footer>';
   }
@@ -168,6 +168,52 @@
 
   /* ---------- Put content on the page ---------- */
   function observeNew(nodes) { if (window.__psReveal) window.__psReveal(nodes); }
+
+  /* Homepage slideshow: hero_photo plus up to 3 more photos from the admin page */
+  var slideIdx = 0, slideTimer = null;
+  var slideReduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function showSlide(i) {
+    var slides = $$("#hero-slides .hero-slide"); if (!slides.length) return;
+    slideIdx = (i + slides.length) % slides.length;
+    slides.forEach(function (s, k) { s.classList.toggle("on", k === slideIdx); });
+    $$("#slide-dots button").forEach(function (b, k) { b.setAttribute("aria-current", k === slideIdx ? "true" : "false"); });
+  }
+  function startSlides() {
+    clearInterval(slideTimer);
+    if (slideReduce || $$("#hero-slides .hero-slide").length < 2) return;
+    slideTimer = setInterval(function () { showSlide(slideIdx + 1); }, 6000);
+  }
+  function renderSlides() {
+    var box = $("#hero-slides"); if (!box) return;
+    var urls = ["hero_photo", "hero_photo_2", "hero_photo_3", "hero_photo_4"].map(txt)
+      .filter(function (u) { return u && String(u).trim(); });
+    if (!urls.length) urls = ["images/hero.jpg"];
+    box.innerHTML = "";
+    urls.forEach(function (u, k) {
+      var d = document.createElement("div");
+      d.className = "hero-slide" + (k === 0 ? " on" : "");
+      d.setAttribute("role", "img"); d.setAttribute("aria-label", "Photo " + (k + 1) + " of " + urls.length);
+      d.style.backgroundImage = "url('" + String(u).replace(/'/g, "%27") + "')";
+      box.appendChild(d);
+    });
+    var ctrl = $("#slide-ctrl"), dots = $("#slide-dots");
+    if (ctrl) ctrl.hidden = urls.length < 2;
+    if (dots) {
+      dots.innerHTML = "";
+      urls.forEach(function (u, k) {
+        var b = document.createElement("button");
+        b.type = "button"; b.setAttribute("aria-label", "Show photo " + (k + 1));
+        b.addEventListener("click", function () { showSlide(k); startSlides(); });
+        dots.appendChild(b);
+      });
+    }
+    slideIdx = 0; showSlide(0); startSlides();
+  }
+  (function () {
+    var p = $("#slide-prev"), n = $("#slide-next");
+    if (p) p.addEventListener("click", function () { showSlide(slideIdx - 1); startSlides(); });
+    if (n) n.addEventListener("click", function () { showSlide(slideIdx + 1); startSlides(); });
+  })();
 
   function renderTicker() {
     var t = $("#ticker-track"); if (!t) return;
@@ -253,7 +299,7 @@
       });
       var a = $("a", card);
       a.textContent = "Choose " + p.name;
-      a.href = "start.html?plan=" + p.key + (once ? "" : "&period=" + period);
+      a.href = "start?plan=" + p.key + (once ? "" : "&period=" + period);
       a.setAttribute("data-track", "choose_" + p.key + "_" + period);
       grid.appendChild(card);
     });
@@ -314,7 +360,7 @@
       if (el.tagName === "IMG") { if (el.getAttribute("src") !== v) el.src = v; }
       else el.style.backgroundImage = "url('" + String(v).replace(/'/g, "%27") + "')";
     });
-    renderTicker(); renderBenefits(); renderDemos(); renderPricing(); renderAddons(); renderSetupFee();
+    renderSlides(); renderTicker(); renderBenefits(); renderDemos(); renderPricing(); renderAddons(); renderSetupFee();
   }
   applyContent();
 
@@ -563,7 +609,7 @@
       cbox.innerHTML =
         '<div class="card locked"><div class="icon" style="margin:0 auto 16px"><svg width="20" height="20"><use href="#i-lock"/></svg></div>' +
         "<h2></h2><p></p>" +
-        '<div class="hero-actions" style="justify-content:center;margin-top:22px"><a class="btn btn-primary" href="book.html">Book a Zoom meeting</a><a class="btn btn-ghost" href="pricing.html">See pricing</a></div></div>';
+        '<div class="hero-actions" style="justify-content:center;margin-top:22px"><a class="btn btn-primary" href="book">Book a Zoom meeting</a><a class="btn btn-ghost" href="pricing">See pricing</a></div></div>';
       $("h2", cbox).textContent = title; $("p", cbox).textContent = text;
     };
     var addonLine = function (a) { return a.name + (a.unit === "month" ? " (monthly)" : " (one-time)"); };
@@ -629,7 +675,7 @@
         "<li>You own your domain and your content. You get your site files after 3 paid months.</li>" +
         "<li>Billing is automatic. A 14-day grace period with reminders comes before any pause for nonpayment.</li>" +
         "</ul>" +
-        '<p style="margin-top:10px">Read the full <a href="contract.html" target="_blank" rel="noopener">Service Agreement</a>, <a href="terms.html" target="_blank" rel="noopener">Terms &amp; Refund Policy</a>, and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>' +
+        '<p style="margin-top:10px">Read the full <a href="contract" target="_blank" rel="noopener">Service Agreement</a>, <a href="terms" target="_blank" rel="noopener">Terms &amp; Refund Policy</a>, and <a href="privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>' +
         '<label for="sig">Type your full legal name to sign</label><input id="sig" class="sig" maxlength="100" autocomplete="name">' +
         '<label class="agree"><input type="checkbox" id="agree"> I have read and agree to the Service Agreement, Terms &amp; Refund Policy, and Privacy Policy. I understand that typing my name is my electronic signature.</label>' +
         "</div></div>" +

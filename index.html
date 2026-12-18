@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=16">
+<link rel="stylesheet" href="styles.css?v=18">
 </head>
 <body data-page="home">
 <div id="site-header"></div>
@@ -44,34 +44,42 @@
 <div class="announce" role="region" aria-label="Announcement">
   <div class="wrap">
     <span data-edit="announce_text">Websites for every kind of business from $5/month · Nothing due until it’s done</span>
-    <a href="pricing.html" data-track="announce_plans"><span data-edit="announce_link">See plans</span> ›</a>
+    <a href="pricing" data-track="announce_plans"><span data-edit="announce_link">See plans</span> ›</a>
   </div>
 </div>
 
 <main>
 
-<!-- Enter page: full-screen photo, message on the left, owner card on the right -->
+<!-- Enter page (from the drawing): photo slideshow on the left, About me panel down the right side -->
 <section class="photo-hero hero-split" aria-labelledby="hero-title">
-  <div class="hero-bg" data-edit-img="hero_photo" style="background-image:url('images/hero.jpg')" role="img" aria-label="Project Sarae website design"></div>
-  <div class="hero-scrim" aria-hidden="true"></div>
-  <div class="wrap-wide hero-grid">
-    <div class="hero-copy">
-      <p class="kicker" data-edit="hero_kicker">Websites for every kind of business · From $5 a month</p>
-      <h1 id="hero-title" data-edit="hero_title">A website that books customers for you.</h1>
-      <p class="lead" data-edit="hero_sub">You’re busy running your business. We design a website that takes bookings around the clock and helps new customers find you on Google, so you spend less time answering calls and more time doing the work. No ridiculous prices: plans start at $5 a month, and nothing is due until your site is done.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary btn-lg" href="pricing.html" data-track="hero_plans"><span data-edit="hero_cta">See plans from $5/mo</span><svg width="18" height="18"><use href="#i-arrow"/></svg></a>
+  <div class="hero-grid">
+    <div class="hero-stage" aria-roledescription="carousel" aria-label="Photos">
+      <div class="hero-slides" id="hero-slides">
+        <div class="hero-slide on" style="background-image:url('images/hero.jpg')" role="img" aria-label="Project Sarae website design"></div>
+      </div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <p class="kicker" data-edit="hero_kicker">Websites for every kind of business · From $5 a month</p>
+        <h1 id="hero-title" data-edit="hero_title">A website that books customers for you.</h1>
+        <p class="lead" data-edit="hero_sub">You’re busy running your business. We design a website that takes bookings around the clock and helps new customers find you on Google, so you spend less time answering calls and more time doing the work. No ridiculous prices: plans start at $5 a month, and nothing is due until your site is done.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="pricing" data-track="hero_plans"><span data-edit="hero_cta">See plans from $5/mo</span><svg width="18" height="18"><use href="#i-arrow"/></svg></a>
+        </div>
+      </div>
+      <div class="slide-ctrl" id="slide-ctrl" hidden>
+        <button type="button" class="slide-btn" id="slide-prev" aria-label="Previous photo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div class="slide-dots" id="slide-dots"></div>
+        <button type="button" class="slide-btn" id="slide-next" aria-label="Next photo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
       </div>
     </div>
-    <aside class="owner-card" aria-labelledby="owner-title">
+    <aside class="owner-panel" aria-labelledby="owner-title">
       <div class="owner-photo"><img src="images/anya-photo.jpg" data-edit-img="about_photo" alt="Anya, owner of Project Sarae"></div>
       <span class="owner-eyebrow">Meet the owner</span>
       <h2 id="owner-title" data-edit="owner_title">Hi, I’m Anya.</h2>
       <p data-edit="owner_text">I build every Project Sarae site myself, for businesses of every kind.</p>
-      <a class="text-link" href="#about" data-track="hero_about">About me</a>
+      <a class="btn btn-ghost" href="about" data-track="hero_about">About me</a>
     </aside>
   </div>
-  <a class="scroll-cue" href="#who" aria-label="Scroll down"><span></span></a>
 </section>
 
 <!-- Sliding services bar -->
@@ -88,15 +96,21 @@
       <h2 id="who-title">No website means customers you never knew you lost.</h2>
       <p>Every site is custom designed, set up for Google, and built to turn visitors into customers from day one.</p>
     </div>
-    <div class="grid g2">
-      <div class="card"><h3>They search, but you don’t show up</h3><p>Most people look a business up online before they call, visit, or book. If you’re not there, they choose the one that is.</p></div>
-      <div class="card"><h3>They hear your name, then hit a dead end</h3><p>Word of mouth only gets you so far. When someone can’t find your hours, prices, or a way to reach you, they move on.</p></div>
-      <div class="card"><h3>They don’t trust what they can’t see</h3><p>A business with no website can look closed or not serious. A professional site shows you’re real, established, and worth choosing.</p></div>
-      <div class="card"><h3>You miss them after hours</h3><p>Calls go unanswered while you’re busy or closed. Your website takes bookings, questions, and payments around the clock.</p></div>
-    </div>
-    <div class="who-cta">
-      <a class="btn btn-primary" href="pricing.html" data-track="who_plans">See plans from $5/mo</a>
-      <a class="text-link" href="demo.html" data-track="who_demos">See our live demos</a>
+    <div class="who-split">
+      <div class="card who-card">
+        <div class="who-photo"><img src="images/hero.jpg" data-edit-img="who_photo" alt="" loading="lazy"></div>
+        <p class="who-note" data-edit="who_note">Your website works while you don’t: taking bookings, questions, and payments around the clock.</p>
+        <div class="who-cta">
+          <a class="btn btn-primary" href="pricing" data-track="who_plans">See plans from $5/mo</a>
+          <a class="text-link" href="demo" data-track="who_demos">See our live demos</a>
+        </div>
+      </div>
+      <ol class="who-list">
+        <li><span class="bn-n">01</span><div><h3>They search, but you don’t show up</h3><p>Most people look a business up online before they call, visit, or book. If you’re not there, they choose the one that is.</p></div></li>
+        <li><span class="bn-n">02</span><div><h3>They hear your name, then hit a dead end</h3><p>Word of mouth only gets you so far. When someone can’t find your hours, prices, or a way to reach you, they move on.</p></div></li>
+        <li><span class="bn-n">03</span><div><h3>They don’t trust what they can’t see</h3><p>A business with no website can look closed or not serious. A professional site shows you’re real, established, and worth choosing.</p></div></li>
+        <li><span class="bn-n">04</span><div><h3>You miss them after hours</h3><p>Calls go unanswered while you’re busy or closed. Your website takes bookings, questions, and payments around the clock.</p></div></li>
+      </ol>
     </div>
   </div>
 </section>
@@ -134,22 +148,6 @@
   </div>
 </section>
 
-<!-- About me -->
-<section id="about" class="band-creme" aria-labelledby="about-title">
-  <div class="wrap about">
-    <div class="portrait"><img src="images/anya-photo.jpg" data-edit-img="about_photo" alt="Anya, owner of Project Sarae"></div>
-    <div class="about-text">
-      <span class="eyebrow">About me</span>
-      <h2 id="about-title" data-edit="about_title">Hi, I’m Anya.</h2>
-      <p data-edit="about_text">I’m the owner of Project Sarae, based in Huntsville, Alabama. I started it to help businesses of every kind save time and make more money with a website that works for them, without charging a ridiculous amount.</p>
-      <div class="hero-actions" style="margin-top:28px">
-        <a class="btn btn-primary" href="pricing.html" data-track="about_plans">Pick a plan</a>
-        <a class="text-link" href="contact.html" data-track="about_contact">Get in touch</a>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- Closer -->
 <section class="closer">
   <div class="wrap">
@@ -157,7 +155,7 @@
     <h2 data-edit="closer_title">Fair prices. Real help.</h2>
     <p data-edit="closer_text">Our goal is simple: help businesses of every kind save time and make more money, without charging a ridiculous amount. Pick a plan, answer a few quick questions, and nothing is due until your site is done.</p>
     <div class="hero-actions center">
-      <a class="btn btn-primary" href="pricing.html" data-track="cta_plans">Pick a plan</a>
+      <a class="btn btn-primary" href="pricing" data-track="cta_plans">Pick a plan</a>
     </div>
   </div>
 </section>
@@ -165,8 +163,8 @@
 <div id="site-footer"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=6"></script>
-<script src="content.js?v=8"></script>
-<script src="site.js?v=19"></script>
+<script src="content.js?v=9"></script>
+<script src="site.js?v=21"></script>
 </body>
 </html>
 

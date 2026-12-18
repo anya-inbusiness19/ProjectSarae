@@ -203,7 +203,7 @@ const STEPS = [
         <b>Colors:</b> <span class="dots">${S.colors.map(n => { const c = COLORS.find(x => x[0]===n); return c ? `<i style="background:${c[1]}"></i>` : ""; }).join("")}</span> ${esc(S.colors.join(", "))}<br>
         <b>Site will have:</b> ${esc(S.features.join(", "))}
       </div>
-      <label class="check"><input type="checkbox" id="agree" ${S.agree?"checked":""}> <span>I agree to the <a href="contract.html" target="_blank">Service Agreement</a>, <a href="terms.html" target="_blank">Terms</a>, and <a href="privacy.html" target="_blank">Privacy Policy</a>.</span></label>`,
+      <label class="check"><input type="checkbox" id="agree" ${S.agree?"checked":""}> <span>I agree to the <a href="contract" target="_blank">Service Agreement</a>, <a href="terms" target="_blank">Terms</a>, and <a href="privacy" target="_blank">Privacy Policy</a>.</span></label>`,
     check: () => password.length < 8 ? "Password needs at least 8 characters." : !S.agree ? "Please agree to continue." : "" }
 ];
 
@@ -220,7 +220,7 @@ function render() {
     <div class="emoji">${st.emoji}</div><h1>${st.title}</h1><p class="sub">${st.sub}</p>
     <form id="form" novalidate>${st.html()}<p class="err" id="err"></p>
       <button class="btn" id="next" type="submit">${st.cta || "Continue"}</button></form>
-    ${step===0 ? `<p class="foot">Already started? <a href="my-website.html">Sign in</a></p>` : ""}
+    ${step===0 ? `<p class="foot">Already started? <a href="my-website">Sign in</a></p>` : ""}
     <p class="fine">Takes about 3 minutes. No meeting needed — I'll reach out by ${esc(S.contact_method ? S.contact_method.toLowerCase() : "your favorite way")} if I have questions.</p>`;
   const first = app.querySelector("input:not([disabled]),textarea");
   if (first && !first.value) first.focus({preventScroll:true});
@@ -237,7 +237,7 @@ app.addEventListener("change", e => {
 });
 app.addEventListener("click", e => {
   const b = e.target.closest("button,a"); if (!b) return;
-  if (b.id === "back") { if (step) { step--; render(); } else location.href = "pricing.html"; return; }
+  if (b.id === "back") { if (step) { step--; render(); } else location.href = "pricing"; return; }
   if (b.id === "addCustom") {
     const hex = document.getElementById("customColor").value;
     if (!COLORS.find(c => c[0] === hex)) COLORS.push([hex, hex]);
@@ -294,9 +294,9 @@ async function finish() {
   try { localStorage.removeItem(KEY); } catch(e) {}
 
   // Pay-when-done: no checkout yet. The client pays from their status page once the site is ready for review.
-  if (PAY_LATER) { location.href = "my-website.html?new=1"; return; }
+  if (PAY_LATER) { location.href = "my-website?new=1"; return; }
   const { data: links } = await sb.rpc("order_checkout_links", { p_order: order.id });
-  if (!links || !links.plan_url) { location.href = "my-website.html?new=1"; return; }
+  if (!links || !links.plan_url) { location.href = "my-website?new=1"; return; }
   const u = new URL(links.plan_url);
   u.searchParams.set("client_reference_id", order.id);
   u.searchParams.set("prefilled_email", row.email);
