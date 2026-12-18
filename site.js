@@ -9,6 +9,63 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var page = document.body.getAttribute("data-page") || "";
+
+  /* ---------- Page edits made with "Edit this page" (admin only) ----------
+     Elements written in the page's HTML are "static" and can be edited.
+     Things drawn by this script (plans, reviews, ticker, slideshow) are edited in Admin. */
+  var STATIC = typeof WeakSet === "function" ? new WeakSet() : null;
+  function markStatic(root) { if (!STATIC || !root) return; STATIC.add(root); $$("*", root).forEach(function (e) { STATIC.add(e); }); }
+  markStatic(document.querySelector("main")); markStatic(document.querySelector(".announce"));
+  var PAGE_ID = page || (location.pathname.replace(/^\/+|\.html$/g, "") || "home");
+  var EDIT_ROOTS = { m: "main", a: ".announce", h: "header.nav", f: "footer" };
+  function pathOf(el) {
+    for (var k in EDIT_ROOTS) {
+      var root = document.querySelector(EDIT_ROOTS[k]);
+      if (root && root.contains(el)) {
+        var idx = [];
+        for (var n = el; n && n !== root; n = n.parentElement) idx.unshift(Array.prototype.indexOf.call(n.parentElement.children, n));
+        return k + ":" + idx.join(".");
+      }
+    }
+    return null;
+  }
+  function findPath(path) {
+    var m = /^([mahf]):([\d.]*)$/.exec(path || ""); if (!m) return null;
+    var n = document.querySelector(EDIT_ROOTS[m[1]]); if (!n) return null;
+    var parts = m[2] ? m[2].split(".") : [];
+    for (var i = 0; i < parts.length && n; i++) n = n.children[+parts[i]];
+    return n || null;
+  }
+  var INLINE_OK = { B: 1, STRONG: 1, I: 1, EM: 1, BR: 1, A: 1, SPAN: 1, U: 1, SMALL: 1 };
+  function cleanHTML(html) {
+    var box = document.createElement("div");
+    box.innerHTML = String(html || "").replace(/<(script|style|iframe|object|embed)[\s\S]*?<\/\1>/gi, "");
+    (function walk(node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (c) {
+        if (c.nodeType === 3) return;
+        if (c.nodeType !== 1 || !INLINE_OK[c.tagName]) { node.replaceChild(document.createTextNode(c.textContent || ""), c); return; }
+        var href = c.tagName === "A" ? c.getAttribute("href") : null;
+        Array.prototype.slice.call(c.attributes).forEach(function (a) { c.removeAttribute(a.name); });
+        if (href && /^(https?:|mailto:|tel:|\/|#|[a-z0-9][a-z0-9-]*($|[?#]))/i.test(href)) c.setAttribute("href", href);
+        walk(c);
+      });
+    })(box);
+    return box.innerHTML;
+  }
+  /* Header/footer edits are shared by every page ("page_edits:_shared"); the rest belong to one page */
+  function pageEdits(id) { try { return JSON.parse(S["page_edits:" + (id || PAGE_ID)] || "{}") || {}; } catch (e) { return {}; } }
+  function applyPageEdits() {
+    var m = {}, shared = pageEdits("_shared"), own = pageEdits();
+    Object.keys(shared).forEach(function (k) { if (/^[hf]:/.test(k)) m[k] = shared[k]; });
+    Object.keys(own).forEach(function (k) { if (/^[ma]:/.test(k)) m[k] = own[k]; });
+    Object.keys(m).forEach(function (path) {
+      var el = findPath(path), v = m[path] || {};
+      if (!el || (STATIC && !STATIC.has(el))) return;
+      if (v.src) { if (el.tagName === "IMG") el.src = v.src; else el.style.backgroundImage = "url('" + String(v.src).replace(/'/g, "%27") + "')"; }
+      else if (v.h != null) el.innerHTML = cleanHTML(v.h);
+      else if (v.t != null) el.textContent = v.t;
+    });
+  }
   function money(n) { n = Math.round(Number(n || 0) * 100) / 100; return "$" + n.toLocaleString("en-US", n % 1 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {}); }
   function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
 
@@ -139,6 +196,7 @@
       '</div><div class="wrap foot-bottom"><span>© ' + new Date().getFullYear() + ' Project Sarae. All rights reserved.</span>' +
       '<span>This site counts visits anonymously. <a href="admin.html" rel="nofollow">Admin</a></span></div></footer>';
   }
+  markStatic(document.querySelector("header.nav")); markStatic(document.querySelector("footer"));
   $$("[data-email]").forEach(function (a) { if (C.email) { a.href = "mailto:" + C.email; if (!a.textContent.trim()) a.textContent = C.email; } });
   $$("[data-fill]").forEach(function (el) { var v = C[el.getAttribute("data-fill")]; if (v) el.textContent = v; });
 
@@ -361,6 +419,7 @@
       else el.style.backgroundImage = "url('" + String(v).replace(/'/g, "%27") + "')";
     });
     renderSlides(); renderTicker(); renderBenefits(); renderDemos(); renderPricing(); renderAddons(); renderSetupFee();
+    applyPageEdits();
   }
   applyContent();
 
@@ -775,6 +834,27 @@
       });
     }
   }
+  /* ---------- "Edit this page": only loads for a signed-in admin ---------- */
+  window.PSPageEdit = {
+    sb: sb, page: PAGE_ID, isStatic: function (el) { return !STATIC || STATIC.has(el); },
+    pathOf: pathOf, cleanHTML: cleanHTML, pageEdits: pageEdits, inlineOk: INLINE_OK,
+    settings: function () { return S; },
+    remember: function (key, value) { S[key] = value; try { localStorage.setItem("ps_settings", JSON.stringify(S)); } catch (e) {} },
+    forget: function (key) { delete S[key]; try { localStorage.setItem("ps_settings", JSON.stringify(S)); } catch (e) {} }
+  };
+  var hasSession = false;
+  try { for (var i = 0; i < localStorage.length; i++) if (/^sb-.*-auth-token$/.test(localStorage.key(i))) hasSession = true; } catch (e) {}
+  if (sb && hasSession) {
+    sb.auth.getSession().then(function (r) {
+      if (!r.data || !r.data.session) return null;
+      return sb.rpc("is_admin");
+    }).then(function (r) {
+      if (!r || r.data !== true) return;
+      settingsReady.then(function () {
+        var s = document.createElement("script"); s.src = "page-editor.js?v=1"; document.body.appendChild(s);
+      });
+    }, function () {});
+  }
 })();
 
 /* ---------- Gallery motion ---------- */
@@ -846,6 +926,7 @@
     };
     window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
   }
+
 })();
 
 (function () {
