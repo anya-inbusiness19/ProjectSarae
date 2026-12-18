@@ -853,30 +853,56 @@ s.was { color: var(--steel); font-weight: 400; font-size: .5em; margin-right: 10
 
 
 /* =========================================================
-   Home redesign: full-screen photo with owner card, demo link
+   Home redesign (from the drawing): slideshow left, About me panel right
    ========================================================= */
-.hero-split { min-height: calc(100svh - 52px - 41px); text-align: left; place-items: stretch; }
-.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; align-items: center; width: 100%; padding-top: 72px; padding-bottom: 96px; }
-.hero-split .hero-copy { max-width: 680px; padding: 0; }
-.hero-split h1 { margin: 0; }
-.hero-split .lead { margin: 22px 0 34px; }
+.hero-split { display: block; text-align: left; color: #fff; min-height: 0; }
+.hero-grid { width: 100%; max-width: none; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 28vw, 420px); min-height: clamp(560px, calc(100svh - 52px - 41px), 1100px); }
+.hero-stage { position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: flex-end; background: #1d1d2b; }
+.hero-slides { position: absolute; inset: 0; z-index: -2; }
+.hero-slide { position: absolute; inset: 0; background: #1d1d2b center/cover no-repeat; opacity: 0; transition: opacity 1.2s ease; }
+.hero-slide.on { opacity: 1; }
+.hero-split .hero-scrim { background: linear-gradient(180deg, rgba(10,10,28,.25) 0%, rgba(10,10,28,.35) 40%, rgba(10,10,28,.78) 100%); }
+.hero-split .hero-copy { max-width: 760px; padding: 96px 56px 104px; }
+.hero-split h1 { margin: 0; font-size: clamp(40px, 5.4vw, 72px); }
+.hero-split .lead { margin: 20px 0 30px; max-width: 600px; }
 .hero-split .hero-actions { justify-content: flex-start; }
-.owner-card {
-  background: rgba(255, 253, 249, .94); color: var(--ink); border-radius: var(--r-card);
-  padding: 18px 18px 24px; box-shadow: 0 24px 60px rgba(10, 10, 28, .35);
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-}
-.owner-photo { aspect-ratio: 4/5; border-radius: 18px; overflow: hidden; background: var(--stage); margin-bottom: 18px; }
+.slide-ctrl { position: absolute; right: 28px; bottom: 28px; display: flex; align-items: center; gap: 6px; }
+.slide-ctrl[hidden] { display: none; }
+.slide-btn { width: 44px; height: 44px; border-radius: var(--r-pill); border: 1px solid rgba(255,255,255,.6); background: rgba(10,10,28,.35); color: #fff; cursor: pointer; display: grid; place-items: center; }
+.slide-btn:hover { background: #fff; color: var(--action); }
+.slide-dots { display: flex; }
+.slide-dots button { width: 28px; height: 44px; border: 0; background: none; cursor: pointer; display: grid; place-items: center; padding: 0; }
+.slide-dots button::after { content: ""; width: 9px; height: 9px; border-radius: 9px; background: rgba(255,255,255,.55); transition: width .3s ease, background .3s ease; }
+.slide-dots button[aria-current=true]::after { width: 22px; background: #fff; }
+.owner-panel { background: var(--creme); color: var(--ink); border-left: 1px solid var(--hairline); padding: 32px 32px 40px; display: flex; flex-direction: column; justify-content: center; gap: 0; }
+.owner-photo { aspect-ratio: 4/5; border-radius: var(--r-card); overflow: hidden; background: var(--stage); margin-bottom: 24px; }
 .owner-photo img { width: 100%; height: 100%; object-fit: cover; }
-.owner-eyebrow { display: block; font-size: 15px; font-weight: 600; color: var(--action); margin-bottom: 6px; padding: 0 6px; }
-.owner-card h2 { font-size: 30px; color: var(--ink); padding: 0 6px; }
-.owner-card p { font-size: 17px; color: var(--slate); margin: 8px 0 14px; padding: 0 6px; }
-.owner-card .text-link { padding: 0 6px; }
+.owner-eyebrow { display: block; font-size: 17px; font-weight: 600; color: var(--action); margin-bottom: 8px; }
+.owner-panel h2 { font-size: clamp(30px, 2.6vw, 40px); color: var(--ink); }
+.owner-panel p { font-size: 18px; color: var(--slate); margin: 12px 0 24px; }
+.owner-panel .btn { align-self: flex-start; }
 @media (max-width: 900px) {
-  .hero-grid { grid-template-columns: 1fr; gap: 36px; padding-top: 64px; }
-  .owner-card { max-width: 420px; display: grid; grid-template-columns: 120px 1fr; column-gap: 16px; align-items: center; }
+  .hero-grid { grid-template-columns: 1fr; min-height: 0; }
+  .hero-stage { min-height: clamp(520px, 80svh, 720px); }
+  .hero-split .hero-copy { padding: 80px 22px 96px; }
+  .slide-ctrl { right: 16px; bottom: 16px; }
+  .owner-panel { border-left: 0; border-top: 1px solid var(--hairline); padding: 28px 22px 36px; display: grid; grid-template-columns: 130px 1fr; column-gap: 20px; align-items: center; }
   .owner-photo { grid-row: span 4; margin: 0; }
-  .owner-card h2 { font-size: 24px; }
+  .owner-panel .btn { justify-self: start; }
 }
-.who-cta { display: flex; flex-direction: column; align-items: center; gap: 16px; margin-top: 44px; }
+@media (prefers-reduced-motion: reduce) { .hero-slide { transition: none; } }
+
+/* "What it's costing you": photo card left, numbered list right */
+.who-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 56px; align-items: start; }
+.who-card { background: var(--canvas); display: flex; flex-direction: column; gap: 20px; }
+.who-photo { aspect-ratio: 4/3; border-radius: 18px; overflow: hidden; background: var(--stage); }
+.who-photo img { width: 100%; height: 100%; object-fit: cover; }
+.who-note { font-size: 19px; color: var(--ink); line-height: 1.4; }
+.who-cta { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.who-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; }
+.who-list li { display: flex; gap: 18px; padding-bottom: 28px; border-bottom: 1px solid var(--hairline); }
+.who-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.who-list .bn-n { flex: none; }
+.who-list p { color: var(--slate); font-size: 17px; margin-top: 6px; }
+@media (max-width: 860px) { .who-split { grid-template-columns: 1fr; gap: 36px; } }
 #about .about-text .eyebrow { margin-bottom: 12px; }

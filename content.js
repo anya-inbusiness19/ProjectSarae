@@ -15,6 +15,9 @@ window.SITE_CONTENT = {
       def: "Websites for every kind of business from $5/month · Nothing due until it’s done" },
     { key: "announce_link", group: "home_top", label: "Announcement bar link text", type: "text", def: "See plans" },
     { key: "hero_photo", group: "home_top", label: "Background photo (top of homepage)", type: "image", def: "images/hero.jpg" },
+    { key: "hero_photo_2", group: "home_top", label: "Slideshow photo 2 (optional)", type: "image", def: "" },
+    { key: "hero_photo_3", group: "home_top", label: "Slideshow photo 3 (optional)", type: "image", def: "" },
+    { key: "hero_photo_4", group: "home_top", label: "Slideshow photo 4 (optional)", type: "image", def: "" },
     { key: "hero_kicker", group: "home_top", label: "Small line above the heading", type: "text", def: "Websites for every kind of business · From $5 a month" },
     { key: "hero_title", group: "home_top", label: "Heading", type: "text", def: "A website that books customers for you." },
     { key: "hero_sub", group: "home_top", label: "Subheading (what we do)", type: "textarea",
@@ -32,6 +35,9 @@ window.SITE_CONTENT = {
     { key: "benefits_title", group: "home_demo", label: "Side panel heading", type: "text", def: "When you work with us" },
 
     // Homepage: reviews + closing
+    { key: "who_photo", group: "home_end", label: "Photo in the “What it’s costing you” card", type: "image", def: "images/hero.jpg" },
+    { key: "who_note", group: "home_end", label: "Text in the “What it’s costing you” card", type: "text",
+      def: "Your website works while you don’t: taking bookings, questions, and payments around the clock." },
     { key: "reviews_title", group: "home_end", label: "Reviews heading", type: "text", def: "What clients say." },
     { key: "reviews_sub", group: "home_end", label: "Reviews description", type: "text",
       def: "Honest feedback from the businesses we’ve worked with." },

@@ -169,6 +169,52 @@
   /* ---------- Put content on the page ---------- */
   function observeNew(nodes) { if (window.__psReveal) window.__psReveal(nodes); }
 
+  /* Homepage slideshow: hero_photo plus up to 3 more photos from the admin page */
+  var slideIdx = 0, slideTimer = null;
+  var slideReduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function showSlide(i) {
+    var slides = $$("#hero-slides .hero-slide"); if (!slides.length) return;
+    slideIdx = (i + slides.length) % slides.length;
+    slides.forEach(function (s, k) { s.classList.toggle("on", k === slideIdx); });
+    $$("#slide-dots button").forEach(function (b, k) { b.setAttribute("aria-current", k === slideIdx ? "true" : "false"); });
+  }
+  function startSlides() {
+    clearInterval(slideTimer);
+    if (slideReduce || $$("#hero-slides .hero-slide").length < 2) return;
+    slideTimer = setInterval(function () { showSlide(slideIdx + 1); }, 6000);
+  }
+  function renderSlides() {
+    var box = $("#hero-slides"); if (!box) return;
+    var urls = ["hero_photo", "hero_photo_2", "hero_photo_3", "hero_photo_4"].map(txt)
+      .filter(function (u) { return u && String(u).trim(); });
+    if (!urls.length) urls = ["images/hero.jpg"];
+    box.innerHTML = "";
+    urls.forEach(function (u, k) {
+      var d = document.createElement("div");
+      d.className = "hero-slide" + (k === 0 ? " on" : "");
+      d.setAttribute("role", "img"); d.setAttribute("aria-label", "Photo " + (k + 1) + " of " + urls.length);
+      d.style.backgroundImage = "url('" + String(u).replace(/'/g, "%27") + "')";
+      box.appendChild(d);
+    });
+    var ctrl = $("#slide-ctrl"), dots = $("#slide-dots");
+    if (ctrl) ctrl.hidden = urls.length < 2;
+    if (dots) {
+      dots.innerHTML = "";
+      urls.forEach(function (u, k) {
+        var b = document.createElement("button");
+        b.type = "button"; b.setAttribute("aria-label", "Show photo " + (k + 1));
+        b.addEventListener("click", function () { showSlide(k); startSlides(); });
+        dots.appendChild(b);
+      });
+    }
+    slideIdx = 0; showSlide(0); startSlides();
+  }
+  (function () {
+    var p = $("#slide-prev"), n = $("#slide-next");
+    if (p) p.addEventListener("click", function () { showSlide(slideIdx - 1); startSlides(); });
+    if (n) n.addEventListener("click", function () { showSlide(slideIdx + 1); startSlides(); });
+  })();
+
   function renderTicker() {
     var t = $("#ticker-track"); if (!t) return;
     var items = list("ticker").filter(function (x) { return String(x).trim(); });
@@ -314,7 +360,7 @@
       if (el.tagName === "IMG") { if (el.getAttribute("src") !== v) el.src = v; }
       else el.style.backgroundImage = "url('" + String(v).replace(/'/g, "%27") + "')";
     });
-    renderTicker(); renderBenefits(); renderDemos(); renderPricing(); renderAddons(); renderSetupFee();
+    renderSlides(); renderTicker(); renderBenefits(); renderDemos(); renderPricing(); renderAddons(); renderSetupFee();
   }
   applyContent();
 
