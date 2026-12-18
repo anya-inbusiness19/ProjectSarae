@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Cormorant+Garamond:wght@600&family=Cinzel:wght@600&family=Caveat:wght@600&family=Dancing+Script:wght@600&family=Nunito:wght@800&family=Montserrat:wght@700&family=Pacifico&family=Archivo+Black&family=Special+Elite&family=Fredoka:wght@600&family=Roboto+Slab:wght@700&family=Poiret+One&family=Permanent+Marker&family=Parisienne&family=Abril+Fatface&family=Josefin+Sans:wght@600&display=swap" rel="stylesheet">
 <style>
   :root{
     --navy:#16187e; --navy-2:#2a2db0; --cream:#f6f1ea; --bg:#fdfbf7; --ink:#1b1b2b;
@@ -46,7 +46,11 @@
   .opt.on{border-color:var(--navy);box-shadow:0 0 0 3px rgba(22,24,126,.12)}
   .opt .t{font-weight:600;font-size:15px;line-height:1.25}
   .opt .d{color:var(--muted);font-size:13px;margin-top:3px}
-  .opt .prev{font-size:22px;margin-bottom:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .opt .prev{font-size:24px;line-height:1.2;margin-bottom:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--ink,#1b1b2b)}
+  .opt .prev2{font-size:15px;line-height:1.3;margin-bottom:8px;color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .fontcats{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}
+  .fontcats .chip{padding:7px 12px;font-size:13px}
+  .stepblock{border-top:1px dashed var(--line);margin-top:34px;padding-top:26px}
   .swatches{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
   .sw{aspect-ratio:1;border-radius:50%;border:2px solid var(--line);cursor:pointer;position:relative;padding:0}
   .sw.on{outline:3px solid var(--navy);outline-offset:2px}
@@ -101,6 +105,10 @@ function loadPlans(settings) {
   ((window.SITE_CONTENT || {}).plans || []).forEach(p => { PLANS[p.key] = saved.find(x => x && x.key === p.key) || p; });
 }
 let cached = {}; try { cached = JSON.parse(localStorage.getItem("ps_settings") || "{}") || {}; } catch(e) {}
+// Page wording: editable by the admin with "Edit this page" (saved in site_settings, keys start_*)
+let SET = cached, EDIT_ALL = false;
+const T = (key, def) => { const v = SET[key]; return v != null && String(v).trim() !== "" ? v : def; };
+const E = (key, def, tag = "span", attrs = "") => `<${tag} data-edit="${key}"${attrs}>${String(T(key, def)).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}</${tag}>`;
 loadPlans(cached);
 if (!PLANS.business) Object.assign(PLANS, { starter:{name:"Starter",monthly:5,yearly:5}, business:{name:"Business",monthly:10,yearly:10}, pro:{name:"Pro",monthly:15,yearly:15} });
 const PAY_LATER = !!(window.SITE_CONTENT || {}).pay_when_done;
@@ -132,10 +140,33 @@ const VIBES = [
   ["Luxe & Elegant","High-end, polished, classy"],["Warm & Friendly","Inviting, homey, personal"],
   ["Fun & Colorful","Playful, bright, full of energy"],["Surprise me","You pick what fits best"]
 ];
+const FONT_CATS = [["all","All styles"],["elegant","Elegant"],["clean","Clean & modern"],["script","Script & handwritten"],["bold","Bold"],["fun","Fun & retro"]];
 const FONTS = [
-  ["Classic","'Playfair Display',serif","Timeless and trusted"],["Modern","Inter,sans-serif","Clean and easy to read"],
-  ["Script","'Great Vibes',cursive","Soft, pretty, personal"],["Bold","'Bebas Neue',sans-serif","Loud and strong"]
+  // [name, css font, short description, category]
+  ["Classic","'Playfair Display',serif","Timeless and trusted","elegant"],
+  ["Elegant","'Cormorant Garamond',serif","Thin, graceful, high-end","elegant"],
+  ["Luxury","'Cinzel',serif","Carved capitals, upscale","elegant"],
+  ["Art Deco","'Poiret One',sans-serif","1920s glam, airy","elegant"],
+  ["Editorial","'Abril Fatface',serif","Magazine-cover drama","elegant"],
+  ["Modern","Inter,sans-serif","Clean and easy to read","clean"],
+  ["Clean & Sharp","'Montserrat',sans-serif","Geometric and professional","clean"],
+  ["Minimal","'Josefin Sans',sans-serif","Light, simple, stylish","clean"],
+  ["Friendly","'Nunito',sans-serif","Round and welcoming","clean"],
+  ["Script","'Great Vibes',cursive","Soft, pretty, personal","script"],
+  ["Romantic","'Parisienne',cursive","Flowing, like a wedding invite","script"],
+  ["Flowing","'Dancing Script',cursive","Friendly cursive, easy to read","script"],
+  ["Handwritten","'Caveat',cursive","Casual, like a personal note","script"],
+  ["Bold","'Bebas Neue',sans-serif","Loud and strong","bold"],
+  ["Heavy","'Archivo Black',sans-serif","Chunky and confident","bold"],
+  ["Sturdy","'Roboto Slab',serif","Strong and dependable","bold"],
+  ["Retro","'Pacifico',cursive","Fun, beachy, 60s","fun"],
+  ["Playful","'Fredoka',sans-serif","Bubbly and cheerful","fun"],
+  ["Vintage","'Special Elite',monospace","Old-school typewriter","fun"],
+  ["Marker","'Permanent Marker',cursive","Hand-drawn street style","fun"],
+  ["You pick for me","inherit","I'll choose what fits your brand","all"]
 ];
+let fontCat = "all";
+const fid = n => n.toLowerCase().replace(/[^a-z0-9]+/g, "_");
 const FEATURES = ["Online booking","Services & prices","Photo gallery","Customer reviews","Contact form","Quote requests","Online store","FAQ","Before & after photos","Social media links"];
 
 const chip = (field, val, multi) => {
@@ -143,7 +174,7 @@ const chip = (field, val, multi) => {
   return `<button type="button" class="chip ${on?"on":""}" data-${multi?"multi":"pick"}="${field}" data-val="${esc(val)}">${esc(val)}</button>`;
 };
 const input = (field, label, type="text", ph="", optional=false) =>
-  `<label class="l" for="f_${field}">${label}${optional?" <small>(optional)</small>":""}</label>
+  `<label class="l" for="f_${field}">${E("start_lbl_"+field, label)}${optional?" <small>(optional)</small>":""}</label>
    <input id="f_${field}" type="${type}" data-field="${field}" value="${esc(S[field])}" placeholder="${esc(ph)}">`;
 
 const STEPS = [
@@ -155,8 +186,8 @@ const STEPS = [
 
   { emoji:"🎨", title:"Pick your vibe.", sub:"How should people feel when they land on your site?",
     html: () => `<div class="grid">${VIBES.map(([t,d]) =>
-        `<button type="button" class="opt ${S.vibe===t?"on":""}" data-pick="vibe" data-val="${esc(t)}"><div class="t">${t}</div><div class="d">${d}</div></button>`).join("")}</div>
-      <label class="l">Pick up to 3 colors</label>
+        `<button type="button" class="opt ${S.vibe===t?"on":""}" data-pick="vibe" data-val="${esc(t)}">${E("start_vibe_"+fid(t)+"_name", t, "div", ' class="t"')}${E("start_vibe_"+fid(t)+"_desc", d, "div", ' class="d"')}</button>`).join("")}</div>
+      <label class="l">${E("start_lbl_colors","Pick up to 3 colors")}</label>
       <div class="swatches">${COLORS.map(([n,h]) =>
         `<button type="button" class="sw ${S.colors.includes(n)?"on":""}" style="background:${h}" title="${n}" aria-label="${n}" data-multi="colors" data-val="${n}" data-max="3"></button>`).join("")}</div>
       <div class="row"><input type="color" id="customColor" value="#16187e" aria-label="Pick your own color">
@@ -166,27 +197,33 @@ const STEPS = [
     check: () => !S.vibe ? "Pick a vibe." : !S.colors.length ? "Pick at least one color." : "" },
 
   { emoji:"✍️", title:"Logo & lettering.", sub:"Let's make your name look good.",
-    html: () => `<label class="l">Do you have a logo?</label>
+    html: () => `<label class="l">${E("start_lbl_logo","Do you have a logo?")}</label>
       <div class="chips">${chip("logo_choice","Yes, I have one")}${chip("logo_choice","Make me a simple one")}${chip("logo_choice","Just my name in a nice font")}</div>
       ${S.logo_choice==="Yes, I have one" ? `<div class="upload"><input type="file" id="logoFile" accept="image/*,.pdf,.svg">
         <p class="hint">${logoFile ? "✓ " + esc(logoFile.name) : "PNG, JPG, SVG or PDF. No file handy? You can text it to me later."}</p></div>` : ""}
-      <label class="l">Pick a lettering style</label>
-      <div class="grid">${FONTS.map(([t,f,d]) =>
-        `<button type="button" class="opt ${S.font===t?"on":""}" data-pick="font" data-val="${t}">
-          <div class="prev" style="font-family:${f}">${esc(S.business_name || "Your Business")}</div><div class="t">${t}</div><div class="d">${d}</div></button>`).join("")}</div>`,
+      <label class="l">${E("start_lbl_font","Pick a lettering style")}</label>
+      <p class="hint" style="margin-top:0">${E("start_font_hint","See your business name in each style. Tap one you like.")}</p>
+      <div class="fontcats" role="group" aria-label="Lettering categories">${FONT_CATS.map(([k,l]) =>
+        `<button type="button" class="chip ${fontCat===k?"on":""}" data-fontcat="${k}" aria-pressed="${fontCat===k}">${l}</button>`).join("")}</div>
+      <div class="grid">${FONTS.filter(x => EDIT_ALL || fontCat === "all" || x[3] === fontCat || x[3] === "all").map(([t,f,d]) =>
+        `<button type="button" class="opt ${S.font===t?"on":""}" data-pick="font" data-val="${esc(t)}">
+          ${f === "inherit" ? `<div class="prev">✨ ${esc(S.business_name || "Your Business")}</div><div class="prev2">Surprise me</div>` :
+          `<div class="prev" style="font-family:${f}">${esc(S.business_name || "Your Business")}</div>
+          <div class="prev2" style="font-family:${f}">Book your appointment today</div>`}
+          ${E("start_font_"+fid(t)+"_name", t, "div", ' class="t"')}${E("start_font_"+fid(t)+"_desc", d, "div", ' class="d"')}</button>`).join("")}</div>`,
     check: () => !S.logo_choice ? "Let me know about your logo." : !S.font ? "Pick a lettering style." : "" },
 
   { emoji:"🛠️", title:"What should your site do?", sub:"Pick everything you want. You can change this later.",
     html: () => `<div class="chips">${FEATURES.map(f => chip("features", f, true)).join("")}</div>` +
       input("inspiration","A website you love the look of","url","Paste a link", true) +
-      `<label class="l" for="f_notes">Anything else I should know? <small>(optional)</small></label>
+      `<label class="l" for="f_notes">${E("start_lbl_notes","Anything else I should know?")} <small>(optional)</small></label>
        <textarea id="f_notes" data-field="notes" placeholder="Services you offer, hours, a deadline…">${esc(S.notes)}</textarea>`,
     check: () => !S.features.length ? "Pick at least one thing your site should do." : "" },
 
   { emoji:"📱", title:"How do I reach you?", sub:"So I can send you updates and your finished site.",
     html: () => input("email","Email","email","you@email.com") + input("phone","Phone number","tel","Your phone number") +
-      `<label class="l">Best way to reach you</label><div class="chips">${["Text","Call","Email"].map(v => chip("contact_method",v)).join("")}</div>
-       <label class="l">Best time</label><div class="chips">${["Morning","Afternoon","Evening","Anytime"].map(v => chip("best_time",v)).join("")}</div>`,
+      `<label class="l">${E("start_lbl_method","Best way to reach you")}</label><div class="chips">${["Text","Call","Email"].map(v => chip("contact_method",v)).join("")}</div>
+       <label class="l">${E("start_lbl_time","Best time")}</label><div class="chips">${["Morning","Afternoon","Evening","Anytime"].map(v => chip("best_time",v)).join("")}</div>`,
     check: () => !/^\S+@\S+\.\S+$/.test(S.email) ? "Enter a real email." :
       S.phone.replace(/\D/g,"").length < 10 ? "Enter your phone number." :
       !S.contact_method ? "How should I reach you?" : !S.best_time ? "When's the best time?" : "" },
@@ -209,19 +246,33 @@ const STEPS = [
 
 const app = document.getElementById("app");
 
+function head(st, i) {
+  const id = "start_s" + (i + 1);
+  return `<div class="emoji">${st.emoji}</div>${E(id + "_title", st.title, "h1")}${E(id + "_sub", st.sub, "p", ' class="sub"')}`;
+}
 function render() {
   const st = STEPS[step], total = STEPS.length, left = Math.max(1, Math.ceil((total - step) * 0.5));
+  const fine = `<p class="fine">${E("start_fine","Takes about 3 minutes. No meeting needed — I'll reach out by your favorite way if I have questions.")}</p>`;
+  if (EDIT_ALL) {   // admin editing: show every step on one page so all the wording can be changed
+    app.innerHTML = `<div class="brand"><span class="ps">PS</span><b>Project Sarae</b></div>
+      ${E("start_tag","Let's build your website","p",' class="tag"')}
+      ${STEPS.map((s, i) => `<div class="${i ? "stepblock" : ""}"><div class="count">Step ${i+1} of ${total}</div>${head(s, i)}
+        <form novalidate onsubmit="return false">${s.html()}
+        ${E(i === total - 1 ? "start_cta_last" : "start_cta", s.cta || "Continue", "button", ' class="btn" type="button"')}</form></div>`).join("")}
+      ${fine}`;
+    return;
+  }
   app.innerHTML = `
     <div class="top"><a id="back">← ${step ? "Back" : "Plans"}</a><span class="plan-chip">${esc(PLANS[S.plan].name)} · ${price()}</span></div>
     <div class="brand"><span class="ps">PS</span><b>Project Sarae</b></div>
-    <p class="tag">Let's build your website</p>
+    ${E("start_tag","Let's build your website","p",' class="tag"')}
     <div class="bar"><i style="width:${(step+1)/total*100}%"></i></div>
     <div class="count">Step ${step+1} of ${total} · about ${left} min left</div>
-    <div class="emoji">${st.emoji}</div><h1>${st.title}</h1><p class="sub">${st.sub}</p>
+    ${head(st, step)}
     <form id="form" novalidate>${st.html()}<p class="err" id="err"></p>
-      <button class="btn" id="next" type="submit">${st.cta || "Continue"}</button></form>
+      <button class="btn" id="next" type="submit">${esc(T(step === total - 1 ? "start_cta_last" : "start_cta", st.cta || "Continue"))}</button></form>
     ${step===0 ? `<p class="foot">Already started? <a href="my-website">Sign in</a></p>` : ""}
-    <p class="fine">Takes about 3 minutes. No meeting needed — I'll reach out by ${esc(S.contact_method ? S.contact_method.toLowerCase() : "your favorite way")} if I have questions.</p>`;
+    ${fine}`;
   const first = app.querySelector("input:not([disabled]),textarea");
   if (first && !first.value) first.focus({preventScroll:true});
 }
@@ -244,6 +295,7 @@ app.addEventListener("click", e => {
     if (!S.colors.includes(hex) && S.colors.filter(c => c !== "Use my logo colors").length < 3) S.colors.push(hex);
     save(); render(); return;
   }
+  if (b.dataset.fontcat) { fontCat = b.dataset.fontcat; render(); return; }
   if (b.dataset.pick) { S[b.dataset.pick] = b.dataset.val; save(); render(); return; }
   if (b.dataset.multi) {
     const arr = S[b.dataset.multi], v = b.dataset.val, i = arr.indexOf(v), max = +b.dataset.max || 99;
@@ -309,8 +361,27 @@ if (sb) sb.from("site_settings").select("key,value").then(res => {
   if (res.error || !res.data) return;
   const m = {}; res.data.forEach(r => m[r.key] = r.value);
   try { localStorage.setItem("ps_settings", JSON.stringify(m)); } catch(e) {}
-  loadPlans(m); render();
+  SET = m; loadPlans(m); render();
 });
+
+// Admin only: "Edit this page" (same editor as the rest of the site)
+(function () {
+  let has = false; try { for (let i = 0; i < localStorage.length; i++) if (/^sb-.*-auth-token$/.test(localStorage.key(i))) has = true; } catch (e) {}
+  if (!sb || !has) return;
+  sb.auth.getSession().then(r => r.data && r.data.session ? sb.rpc("is_admin") : null).then(r => {
+    if (!r || r.data !== true) return;
+    window.PSPageEdit = {
+      sb, page: "start", isStatic: el => el.hasAttribute("data-edit"), pathOf: () => null, cleanHTML: s => s,
+      pageEdits: () => ({}), inlineOk: { B:1, STRONG:1, I:1, EM:1, BR:1, A:1, SPAN:1, U:1, SMALL:1 },
+      settings: () => SET,
+      remember: (k, v) => { SET[k] = v; try { localStorage.setItem("ps_settings", JSON.stringify(SET)); } catch (e) {} },
+      forget: () => {},
+      beforeStart: () => { EDIT_ALL = true; render(); },
+      noReset: true
+    };
+    const s = document.createElement("script"); s.src = "page-editor.js?v=2"; document.body.appendChild(s);
+  }, () => {});
+})();
 </script>
 </body>
 </html>
