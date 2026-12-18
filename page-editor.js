@@ -94,6 +94,7 @@
 
   function start() {
     editing = true; document.body.classList.add("pe-on");
+    if (P.beforeStart) P.beforeStart();
     targets().forEach(function (el) {
       originals.set(el, el.innerHTML);
       el.classList.add("pe-t"); el.contentEditable = "true"; el.spellcheck = true;
@@ -129,7 +130,8 @@
     if (!dirty.size) return;
     var btn = document.getElementById("pe-save"); btn.disabled = true; msg("Saving…");
     var edits = P.pageEdits(), shared = P.pageEdits("_shared"), rows = [], now = new Date().toISOString();
-    function put(path, val) { if (/^[hf]:/.test(path)) shared[path] = val; else edits[path] = val; }
+    var usedPage = false, usedShared = false;
+    function put(path, val) { if (/^[hf]:/.test(path)) { shared[path] = val; usedShared = true; } else { edits[path] = val; usedPage = true; } }
     dirty.forEach(function (kind, el) {
       var key = kind === "img" ? el.getAttribute("data-edit-img") : el.getAttribute("data-edit");
       if (kind === "img") {
@@ -142,8 +144,8 @@
       put(path, el.children.length ? { h: P.cleanHTML(el.innerHTML) } : { t: el.textContent });
     });
     var pageKey = "page_edits:" + P.page;
-    rows.push({ key: pageKey, value: JSON.stringify(edits), updated_at: now });
-    rows.push({ key: "page_edits:_shared", value: JSON.stringify(shared), updated_at: now });
+    if (usedPage) rows.push({ key: pageKey, value: JSON.stringify(edits), updated_at: now });
+    if (usedShared) rows.push({ key: "page_edits:_shared", value: JSON.stringify(shared), updated_at: now });
     var r = await sb.from("site_settings").upsert(rows);
     btn.disabled = false;
     if (r.error) { msg("Couldn't save: " + r.error.message); return; }
@@ -175,12 +177,12 @@
     bar.innerHTML =
       '<button type="button" class="pe-main" id="pe-save"' + (dirty.size ? "" : " disabled") + ">Save changes" + (dirty.size ? " (" + dirty.size + ")" : "") + "</button>" +
       '<button type="button" id="pe-cancel">' + (dirty.size ? "Cancel" : "Done") + "</button>" +
-      '<button type="button" id="pe-reset">Reset page</button>' +
+      (P.noReset ? "" : '<button type="button" id="pe-reset">Reset page</button>') +
       '<span class="pe-msg" id="pe-msg" role="status">' + lastMsg + "</span>" +
       '<span class="pe-hint">Click any text to type over it. Click a photo (orange outline) to replace it. Prices, plans, the sliding bar, slideshow and reviews are changed in Admin.</span>';
     document.getElementById("pe-save").onclick = save;
     document.getElementById("pe-cancel").onclick = cancel;
-    document.getElementById("pe-reset").onclick = resetPage;
+    var rb = document.getElementById("pe-reset"); if (rb) rb.onclick = resetPage;
   }
   window.addEventListener("beforeunload", function (e) { if (dirty.size) { e.preventDefault(); e.returnValue = ""; } });
 

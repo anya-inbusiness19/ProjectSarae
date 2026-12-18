@@ -851,7 +851,7 @@
     }).then(function (r) {
       if (!r || r.data !== true) return;
       settingsReady.then(function () {
-        var s = document.createElement("script"); s.src = "page-editor.js?v=1"; document.body.appendChild(s);
+        var s = document.createElement("script"); s.src = "page-editor.js?v=2"; document.body.appendChild(s);
       });
     }, function () {});
   }
