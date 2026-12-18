@@ -79,3 +79,20 @@ create policy "upload own logo" on storage.objects for insert to authenticated
 drop policy if exists "read own logo or admin" on storage.objects;
 create policy "read own logo or admin" on storage.objects for select to authenticated
   using (bucket_id = 'logos' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
+
+-- ---------------------------------------------------------
+-- Order numbers (#0001, #0002, ...). Safe to run again.
+-- Existing orders are numbered oldest first; new orders get the next number automatically.
+-- ---------------------------------------------------------
+alter table public.orders add column if not exists order_no integer;
+update public.orders o set order_no = s.n
+  from (select id, row_number() over (order by created_at, id) as n from public.orders) s
+  where o.id = s.id and o.order_no is null;
+create sequence if not exists public.orders_order_no_seq owned by public.orders.order_no;
+select setval('public.orders_order_no_seq', greatest((select coalesce(max(order_no), 0) from public.orders), 1),
+              (select max(order_no) is not null from public.orders));
+create unique index if not exists orders_order_no_key on public.orders (order_no);
+create or replace function public.set_order_no() returns trigger language plpgsql security definer set search_path = public as $$
+begin new.order_no := nextval('public.orders_order_no_seq'); return new; end $$;
+drop trigger if exists orders_set_order_no on public.orders;
+create trigger orders_set_order_no before insert on public.orders for each row execute function public.set_order_no();
