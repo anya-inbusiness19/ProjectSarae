@@ -1,5 +1,5 @@
 /* =========================================================
-   PROJECT SARAE — CLIENT DASHBOARD (client.html)
+   PROJECT SARAE — CLIENT DASHBOARD (client)
    Your clients sign in here to edit their website, manage
    products, and see orders. They can only touch their own site.
    ========================================================= */

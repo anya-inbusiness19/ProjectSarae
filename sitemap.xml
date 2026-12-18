@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://projectsarae.site/</loc><lastmod>2026-10-29</lastmod></url>
-  <url><loc>https://projectsarae.site/about.html</loc></url>
-  <url><loc>https://projectsarae.site/demo.html</loc><lastmod>2026-11-05</lastmod></url>
-  <url><loc>https://projectsarae.site/pricing.html</loc><lastmod>2026-10-29</lastmod></url>
-  <url><loc>https://projectsarae.site/book.html</loc><lastmod>2026-10-29</lastmod></url>
-  <url><loc>https://projectsarae.site/contract.html</loc><lastmod>2026-11-07</lastmod></url>
-  <url><loc>https://projectsarae.site/terms.html</loc><lastmod>2026-11-07</lastmod></url>
-  <url><loc>https://projectsarae.site/privacy.html</loc><lastmod>2026-11-07</lastmod></url>
-  <url><loc>https://projectsarae.site/contact.html</loc></url>
+  <url><loc>https://projectsarae.site/about</loc></url>
+  <url><loc>https://projectsarae.site/demo</loc><lastmod>2026-11-05</lastmod></url>
+  <url><loc>https://projectsarae.site/pricing</loc><lastmod>2026-10-29</lastmod></url>
+  <url><loc>https://projectsarae.site/book</loc><lastmod>2026-10-29</lastmod></url>
+  <url><loc>https://projectsarae.site/contract</loc><lastmod>2026-11-07</lastmod></url>
+  <url><loc>https://projectsarae.site/terms</loc><lastmod>2026-11-07</lastmod></url>
+  <url><loc>https://projectsarae.site/privacy</loc><lastmod>2026-11-07</lastmod></url>
+  <url><loc>https://projectsarae.site/contact</loc></url>
 </urlset>
